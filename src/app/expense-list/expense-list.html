@@ -1,0 +1,101 @@
+<div class="app-container">
+    <header class="header">
+        <h1 class="main-title">Expense Tracker Dashboard</h1>
+        <p class="subtitle">Track expenses and contributions with detailed insights</p>
+    </header>
+
+    <main class="main-content">
+        <!-- Loading State -->
+        <div *ngIf="isLoading" class="loading-container">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">Loading expense data...</p>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="error && !isLoading" class="error-container">
+            <div class="error-icon">⚠️</div>
+            <h3 class="error-title">Oops! Something went wrong</h3>
+            <p class="error-message">{{ error }}</p>
+            <button class="retry-button" (click)="retry()">Try Again</button>
+        </div>
+
+        <div class="summary-cards" style="margin-bottom: 25px;">
+            <div class="summary-card expense-summary">
+                <h3>Total Expenses</h3>
+                <div class="summary-amount expense-amount">₹{{ getTotalExpenses() }}</div>
+                <div class="summary-count">{{ getExpenseCount() }} transactions</div>
+            </div>
+
+            <div class="summary-card contribution-summary">
+                <h3>Total Contributions</h3>
+                <div class="summary-amount contribution-amount">₹{{ getTotalContributions() }}</div>
+                <div class="summary-count">{{ getContributionCount() }} transactions</div>
+            </div>
+
+            <div class="summary-card balance-summary">
+                <h3>Net Balance</h3>
+                <div class="summary-amount balance-amount" [class.negative]="getNetBalance() < 0">
+                    ₹{{ Math.abs(getNetBalance()) }}
+                </div>
+                <div class="summary-count">{{ getNetBalance() >= 0 ? 'Surplus' : 'Deficit' }}</div>
+            </div>
+        </div>
+
+        <!-- Data Display -->
+        <div *ngIf="!isLoading && !error">
+            <div class="sheets-container">
+                <div *ngFor="let sheet of sheetsData" class="sheet-card">
+                    <div class="card-header">
+                        <h2 class="sheet-title">{{ sheet.title }}</h2>
+                        <div class="badge">{{ sheet.data.length }} entries</div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>S. No</th>
+                                    <th>Name</th>
+                                    <th>Expense Type</th>
+                                    <th>Amount</th>
+                                    <th>Payment Method</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of sheet.data; let i = index" class="table-row"
+                                    [class.even]="i % 2 === 0">
+                                    <td class="serial-number">{{ item.sNo }}</td>
+                                    <td class="name-cell">
+                                        <div class="name-avatar">{{ getInitials(item.name) }}</div>
+                                        <span>{{ item.name }}</span>
+                                    </td>
+                                    <td class="expense-type">
+                                        <span class="expense-tag" [class]="getExpenseClass(item.expenses)">
+                                            {{ item.expenses }}
+                                        </span>
+                                    </td>
+                                    <td class="amount-cell">
+                                        <span class="currency">₹</span>{{ formatAmount(item.amount) }}
+                                    </td>
+                                    <td class="payment-method">
+                                        <span class="payment-badge" [class]="getPaymentClass(item.paymentMethod)">
+                                            <i class="payment-icon" [class]="getPaymentIcon(item.paymentMethod)"></i>
+                                            {{ item.paymentMethod.toUpperCase() }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="total-amount">
+                            <span class="total-label">Total:</span>
+                            <span class="total-value">₹{{ calculateTotal(sheet.data) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
